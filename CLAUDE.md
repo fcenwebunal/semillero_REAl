@@ -63,3 +63,9 @@ intersedes REAl (Representaciones de Estructuras Algebraicas), Universidad Nacio
 - Se inicializó el repositorio git de esta carpeta y se conectó como remoto
   `origin` a https://github.com/fcenwebunal/semillero_REAl.git (rama `main`), primer push con
   todo el contenido existente del sitio.
+- Se rediseñaron las tarjetas de "Profesores": en vez de avatar circular pequeño (estilo perfil),
+  ahora la foto ocupa todo el ancho de la tarjeta en formato retrato (`aspect-ratio: 4/5`,
+  esquinas cuadradas). Se reemplazó `.avatar` (span circular) por `.person-photo` +
+  `.person-info` dentro de `.person`; la clase `is-lead` ya no se usa (todas las tarjetas de esta
+  sección son de líderes). Las 4 fotos se re-recortaron a 900×1125 (ratio 4:5) mostrando más
+  contexto ambiental de cada foto original en vez de solo la cara.
