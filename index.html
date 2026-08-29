@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Semillero REAl — Representaciones de Estructuras Algebraicas | UNAL</title>
+    <meta name="description" content="Semillero intersedes REAl: espacio de formación científica e investigativa en representaciones de estructuras algebraicas. Universidad Nacional de Colombia, sedes Bogotá y Manizales.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@400..700&display=swap" rel="stylesheet">
+    <style>
+    /* ============================================================
+    TOKENS
+    ============================================================ */
+    :root {
+    --ink: #0B1230;
+    --ink-soft: #131C46;
+    --indigo: #1B2A6B;
+    --indigo-bright: #3247A8;
+    --magenta: #E8397B;
+    --magenta-soft: #FF6FA1;
+    --cyan: #5AC8E0;
+    --paper: #F6F7FB;
+    --surface: #FFFFFF;
+    --text: #17204A;
+    --muted: #5B6485;
+    --line: rgba(27, 42, 107, 0.14);
+    --line-strong: rgba(27, 42, 107, 0.28);
+
+    --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+    --font-math: "EB Garamond", "Cambria", Georgia, serif;
+
+    --wrap: 75rem;
+    --gutter: 1.25rem;
+    --radius: 1.125rem;
+    --radius-sm: 0.625rem;
+
+    --shadow-sm: 0 1px 2px rgba(11, 18, 48, .06), 0 4px 16px rgba(11, 18, 48, .05);
+    --shadow-md: 0 2px 4px rgba(11, 18, 48, .06), 0 16px 40px rgba(11, 18, 48, .10);
+    --shadow-lg: 0 24px 70px rgba(11, 18, 48, .22);
+
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    }
+
+    /* ============================================================
+    RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; }
+    * { margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; }
+
+    body {
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--text);
+    background: var(--paper);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    }
+
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    ul, ol { list-style: none; }
+
+    :focus-visible {
+    outline: 2px solid var(--magenta);
+    outline-offset: 3px;
+    border-radius: 4px;
+    }
+
+    ::selection { background: var(--magenta); color: #fff; }
+
+    .skip-link {
+    position: absolute;
+    top: -100%;
+    left: 1rem;
+    z-index: 999;
+    padding: 0.75rem 1.25rem;
+    background: var(--magenta);
+    color: #fff;
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    font-weight: 600;
+    }
+    .skip-link:focus { top: 0; }
+
+    /* ============================================================
+    LAYOUT PRIMITIVES
+    ============================================================ */
+    .wrap {
+    width: 100%;
+    max-width: var(--wrap);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    }
+
+    .section { position: relative; padding-block: 4.5rem; }
+
+    .section-head { margin-bottom: 2.5rem; }
+
+    .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--magenta);
+    margin-bottom: 0.875rem;
+    }
+    .eyebrow::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 4px rgba(232, 57, 123, .16);
+    }
+    .eyebrow .num {
+    font-family: var(--font-math);
+    font-size: 0.875rem;
+    letter-spacing: 0.05em;
+    color: var(--indigo-bright);
+    }
+
+    h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; line-height: 1.15; letter-spacing: -0.015em; color: var(--ink); }
+
+    .section-title {
+    font-size: clamp(1.85rem, 5.5vw, 2.85rem);
+    font-variation-settings: "opsz" 60;
+    }
+    .section-title em {
+    font-style: italic;
+    color: var(--indigo-bright);
+    }
+
+    .section-lead {
+    margin-top: 1rem;
+    max-width: 46ch;
+    color: var(--muted);
+    font-size: 1.0625rem;
+    }
+
+    .rule {
+    height: 1px;
+    background: linear-gradient(90deg, var(--line-strong), transparent);
+    margin-block: 3rem;
+    }
+
+    /* ============================================================
+    NAV
+    ============================================================ */
+    .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    transition: background .4s var(--ease), box-shadow .4s var(--ease), border-color .4s var(--ease);
+    border-bottom: 1px solid transparent;
+    }
+    .nav.is-stuck {
+    background: rgba(255, 255, 255, .88);
+    backdrop-filter: saturate(1.6) blur(14px);
+    -webkit-backdrop-filter: saturate(1.6) blur(14px);
+    border-bottom-color: var(--line);
+    box-shadow: 0 6px 30px rgba(11, 18, 48, .07);
+    }
+    .nav .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4rem;
+    }
+
+    .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+    }
+    .brand-mark {
+    width: 1.5rem;
+    height: 2.5rem;
+    flex: none;
+    opacity: 0;
+    transform: translateY(0.5rem) scale(.7);
+    transition: opacity .5s var(--ease), transform .5s var(--ease);
+    }
+    .nav.is-stuck .brand-mark { opacity: 1; transform: none; }
+    .brand-mark path, .brand-mark circle { stroke: var(--indigo); fill: none; }
+    .brand-mark circle { fill: var(--indigo); }
+
+    .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    opacity: 0;
+    transform: translateX(-0.5rem);
+    transition: opacity .5s var(--ease) .06s, transform .5s var(--ease) .06s;
+    }
+    .nav.is-stuck .brand-text { opacity: 1; transform: none; }
+    .brand-text b {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    }
+    .brand-text span {
+    font-size: 0.625rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    }
+
+    .nav-links {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+    }
+    .nav-links a {
+    position: relative;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--muted);
+    border-radius: 0.5rem;
+    transition: color .25s var(--ease);
+    }
+    .nav-links a::after {
+    content: "";
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.25rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--magenta);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .35s var(--ease);
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-links a.is-active { color: var(--ink); font-weight: 600; }
+    .nav-links a.is-active::after { transform: scaleX(1); }
+
+    .nav-cta {
+    display: none;
+    padding: 0.5rem 1.125rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    transition: transform .3s var(--ease), background .3s var(--ease);
+    }
+    .nav-cta:hover { background: var(--magenta); transform: translateY(-1px); }
+
+    .nav-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.5rem;
+    border-radius: 0.625rem;
+    }
+    .nav-toggle span {
+    display: block;
+    width: 1.25rem;
+    height: 2px;
+    background: var(--ink);
+    border-radius: 2px;
+    transition: transform .35s var(--ease), opacity .2s var(--ease);
+    }
+    .nav-toggle span + span { margin-top: 0.3125rem; }
+    .nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(0.4375rem) rotate(45deg); }
+    .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+    .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-0.4375rem) rotate(-45deg); }
+
+    /* Sobre el hero oscuro el nav aún no tiene fondo: invierte los colores */
+    .nav:not(.is-stuck) .nav-links a { color: rgba(255, 255, 255, .68); }
+    .nav:not(.is-stuck) .nav-links a:hover,
+    .nav:not(.is-stuck) .nav-links a.is-active { color: #fff; }
+    .nav:not(.is-stuck) .nav-cta {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, .3);
+    color: #fff;
+    }
+    .nav:not(.is-stuck) .nav-cta:hover { background: rgba(255, 255, 255, .12); }
+    .nav:not(.is-stuck) .nav-toggle span { background: #fff; }
+    .nav-toggle[aria-expanded="true"] span { background: #fff; }
+
+    .nav-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    display: grid;
+    align-content: center;
+    gap: 0.25rem;
+    padding: 2rem var(--gutter);
+    background: var(--ink);
+    clip-path: circle(0% at calc(100% - 2.5rem) 2.5rem);
+    transition: clip-path .6s var(--ease);
+    pointer-events: none;
+    }
+    .nav-drawer.is-open { clip-path: circle(150% at calc(100% - 2.5rem) 2.5rem); pointer-events: auto; }
+    .nav-drawer a {
+    padding: 0.875rem 0.25rem;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    color: #fff;
+    border-bottom: 1px solid rgba(255, 255, 255, .1);
+    display: flex;
+    align-items: baseline;
+    gap: 0.875rem;
+    opacity: 0;
+    transform: translateY(1rem);
+    }
+    .nav-drawer.is-open a { animation: drawerIn .5s var(--ease) forwards; }
+    .nav-drawer a i {
+    font-family: var(--font-math);
+    font-style: italic;
+    font-size: 0.9375rem;
+    color: var(--cyan);
+    }
+    @keyframes drawerIn { to { opacity: 1; transform: none; } }
+
+    @media (min-width: 62rem) {
+    .nav-links, .nav-cta { display: flex; }
+    .nav-toggle { display: none; }
+    .nav-drawer { display: none; }
+    }
+
+    /* ============================================================
+    HERO
+    ============================================================ */
+    .hero {
+    position: relative;
+    margin-top: -4rem;
+    padding-top: 7rem;
+    padding-bottom: 7.5rem;
+    background: radial-gradient(120% 90% at 15% 0%, #1E2E77 0%, var(--ink) 55%, #070C22 100%);
+    color: #fff;
+    overflow: hidden;
+    isolation: isolate;
+    }
+
+    .hero::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 8rem;
+    background: linear-gradient(to bottom, transparent, var(--paper));
+    z-index: 3;
+    pointer-events: none;
+    }
+
+    .hero-graph {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: .55;
+    pointer-events: none;
+    }
+    .hero-graph .edge {
+    stroke: rgba(255, 255, 255, .22);
+    stroke-width: 1;
+    fill: none;
+    }
+    .hero-graph .node { fill: rgba(255, 255, 255, .38); }
+    .hero-graph .node-hot { fill: var(--cyan); }
+    .hero-graph .halo { fill: none; stroke: rgba(90, 200, 224, .35); stroke-width: 1; }
+    .hero-graph .pulse {
+    stroke: var(--cyan);
+    stroke-width: 2;
+    stroke-linecap: round;
+    fill: none;
+    stroke-dasharray: 3 400;
+    animation: travel 7s linear infinite;
+    }
+    .hero-graph .pulse.p2 { stroke: var(--magenta-soft); animation-duration: 9s; animation-delay: -3s; }
+    .hero-graph .pulse.p3 { animation-duration: 11s; animation-delay: -6s; }
+    @keyframes travel { from { stroke-dashoffset: 403; } to { stroke-dashoffset: 0; } }
+
+    .hero-dots {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, .16) 1px, transparent 1px);
+    background-size: 2.25rem 2.25rem;
+    mask-image: radial-gradient(80% 60% at 50% 35%, #000 20%, transparent 75%);
+    -webkit-mask-image: radial-gradient(80% 60% at 50% 35%, #000 20%, transparent 75%);
+    pointer-events: none;
+    }
+
+    .hero .wrap { position: relative; z-index: 2; }
+
+    .hero-grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+    }
+
+    .hero h1 {
+    font-size: clamp(2.75rem, 12vw, 5.5rem);
+    font-variation-settings: "opsz" 120;
+    font-weight: 600;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    color: #fff;
+    }
+    .hero h1 .word { display: block; overflow: hidden; }
+    .hero h1 .word > span {
+    display: block;
+    transform: translateY(110%);
+    animation: riseIn 1s var(--ease) forwards;
+    }
+    .hero h1 .word:nth-child(1) > span { animation-delay: .15s; }
+    .hero h1 .word:nth-child(2) > span { animation-delay: .28s; }
+    @keyframes riseIn { to { transform: none; } }
+
+    .hero h1 .accent {
+    font-family: var(--font-math);
+    font-style: italic;
+    background: linear-gradient(96deg, var(--cyan), var(--magenta-soft));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    }
+
+    .hero-expand {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem 1rem;
+    font-size: 1.0625rem;
+    color: rgba(255, 255, 255, .78);
+    }
+    .hero-expand b {
+    color: #fff;
+    font-weight: 600;
+    border-bottom: 2px solid var(--magenta);
+    }
+
+    .hero-text {
+    margin-top: 1.5rem;
+    max-width: 44ch;
+    color: rgba(255, 255, 255, .72);
+    font-size: 1.0625rem;
+    }
+
+    .hero-actions {
+    margin-top: 2.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    }
+
+    .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.875rem 1.5rem;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    transition: transform .3s var(--ease), background .3s var(--ease), border-color .3s var(--ease), box-shadow .3s var(--ease);
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+    background: linear-gradient(100deg, var(--magenta), #C42A72);
+    color: #fff;
+    box-shadow: 0 10px 30px rgba(232, 57, 123, .35);
+    }
+    .btn-primary:hover { box-shadow: 0 16px 40px rgba(232, 57, 123, .45); }
+    .btn-ghost {
+    border: 1px solid rgba(255, 255, 255, .28);
+    color: #fff;
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .5); }
+    .btn .arw { transition: transform .3s var(--ease); }
+    .btn:hover .arw { transform: translateX(3px); }
+
+    .hero-facts {
+    margin-top: 2.75rem;
+    display: grid;
+    max-width: 20rem;
+    }
+    .hero-facts li {
+    display: grid;
+    grid-template-columns: 2.25rem 2.75rem 1fr;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.6875rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .1);
+    }
+    .hero-facts li:last-child { border-bottom: 0; }
+    .hero-facts .ico {
+    width: 2.25rem;
+    height: 2.25rem;
+    display: grid;
+    place-items: center;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, .16);
+    background: rgba(255, 255, 255, .05);
+    color: var(--cyan);
+    }
+    .hero-facts .ico svg { width: 1.125rem; height: 1.125rem; }
+    .hero-facts b {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1;
+    }
+    .hero-facts .lbl {
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .55);
+    }
+
+    /* ---- Logo stage ---- */
+    .logo-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    order: -1;
+    padding-block: 1rem;
+    }
+    .logo-stage::before {
+    content: "";
+    position: absolute;
+    width: 22rem;
+    height: 22rem;
+    max-width: 90vw;
+    max-height: 90vw;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(90, 200, 224, .22), rgba(232, 57, 123, .12) 45%, transparent 70%);
+    filter: blur(0.5rem);
+    animation: breathe 9s ease-in-out infinite;
+    }
+    @keyframes breathe {
+    0%, 100% { transform: scale(1); opacity: .85; }
+    50% { transform: scale(1.09); opacity: 1; }
+    }
+
+    .logo-rings {
+    position: absolute;
+    width: 20rem;
+    height: 20rem;
+    max-width: 82vw;
+    max-height: 82vw;
+    pointer-events: none;
+    }
+    .logo-rings circle {
+    fill: none;
+    stroke: rgba(255, 255, 255, .13);
+    transform-origin: 50% 50%;
+    }
+    .logo-rings .r1 { stroke-dasharray: 2 10; animation: spin 46s linear infinite; }
+    .logo-rings .r2 { stroke-dasharray: 40 18; stroke: rgba(90, 200, 224, .22); animation: spin 68s linear infinite reverse; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* El viewBox lleva 20 unidades de aire por lado para que los polígonos de
+    .qv-burst quepan al expandirse (radio máx. 24 × escala 1.4 = 33.6). El ancho
+    y el margen negativo devuelven ese aire, de modo que el logo se dibuja al
+    mismo tamaño y ocupa el mismo espacio que antes.
+    Sin will-change ni translate3d: con ellos Chrome cachea el SVG como textura
+    y la escala en el viaje al nav, lo que pixela las puntas de flecha. */
+    #heroLogo {
+    --logo-size: clamp(9rem, 34vw, 15rem);
+    --fx-gutter: calc(var(--logo-size) * 20 / 128);
+    position: relative;
+    width: calc(var(--logo-size) + var(--fx-gutter) * 2);
+    height: auto;
+    margin: calc(var(--fx-gutter) * -1);
+    filter: drop-shadow(0 1.25rem 2.5rem rgba(0, 0, 0, .45));
+    }
+
+    @media (min-width: 62rem) {
+    .hero { padding-top: 8rem; padding-bottom: 9rem; }
+    .hero-grid { grid-template-columns: 1.15fr 0.85fr; gap: 4rem; }
+    .logo-stage { order: 0; }
+    }
+
+    /* ============================================================
+    QUIVER LOGO ANIMATION
+    ============================================================ */
+    .quiver .qv-node {
+    transform-origin: center;
+    opacity: 0;
+    }
+    .quiver .qv-edge {
+    fill: none;
+    stroke-linecap: butt;
+    stroke-dasharray: var(--len);
+    stroke-dashoffset: var(--len);
+    }
+    .quiver .qv-head { opacity: 0; }
+    .quiver .qv-letter {
+    font-family: var(--font-math);
+    font-style: italic;
+    opacity: 0;
+    }
+    .quiver .qv-spark {
+    fill: none;
+    stroke: var(--spark, var(--cyan));
+    stroke-linecap: round;
+    stroke-width: 2.6;
+    stroke-dasharray: 16 400;
+    stroke-dashoffset: 16;
+    opacity: 0;
+    filter: drop-shadow(0 0 3px var(--spark-glow, rgba(90, 200, 224, .9)));
+    }
+
+    /* Polígono irregular que estalla en cada vértice tocado por el recorrido */
+    .qv-burst {
+    fill: var(--c);
+    fill-opacity: .1;
+    stroke: var(--c);
+    stroke-opacity: .32;
+    stroke-width: 1;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: burst 1.7s var(--ease) forwards;
+    }
+    @keyframes burst {
+    0% { opacity: 0; transform: scale(.4) rotate(-10deg); }
+    20% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.4) rotate(8deg); }
+    }
+
+    #heroLogo .qv-node { fill: #fff; }
+    #heroLogo .qv-edge { stroke: #fff; stroke-width: 1.6; }
+    #heroLogo .qv-head { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    #heroLogo .qv-letter { fill: #fff; }
+    #heroLogo .qv-loop { stroke: var(--cyan); }
+    #heroLogo .qv-loop-head { stroke: var(--cyan); }
+    #heroLogo .qv-ell { stroke: var(--magenta-soft); }
+    #heroLogo .qv-ell-head { stroke: var(--magenta-soft); }
+    #heroLogo .l-eps { fill: var(--cyan); }
+    #heroLogo .l-ell { fill: var(--magenta-soft); }
+    #heroLogo .n-eps { fill: var(--cyan); }
+    #heroLogo .n-ell { fill: var(--magenta-soft); }
+
+    /* El pulso toma el color de la arista que recorre en cada tramo */
+    #heroLogo .qv-s1 { --spark: #fff; --spark-glow: rgba(255, 255, 255, .9); }
+    #heroLogo .qv-s3 { --spark: var(--magenta-soft); --spark-glow: rgba(255, 111, 161, .9); }
+
+    .quiver.is-drawn .qv-node { animation: nodePop .7s var(--ease) forwards; animation-delay: var(--d); }
+    .quiver.is-drawn .qv-edge { animation: drawEdge .9s var(--ease) forwards; animation-delay: var(--d); }
+    .quiver.is-drawn .qv-head { animation: fadeUp .5s var(--ease) forwards; animation-delay: var(--d); }
+    .quiver.is-drawn .qv-letter { animation: letterIn .8s var(--ease) forwards; animation-delay: var(--d); }
+
+    /* Un solo pulso recorre α → ε, el lazo de ε, y ε → ℓ. Los cortes de cada
+    keyframe son proporcionales a la longitud real de cada trazo (57 + 192 + 90)
+    para que la velocidad sea constante en todo el recorrido. */
+    .quiver.is-drawn .qv-spark { opacity: .95; animation-duration: 8s; animation-timing-function: linear; animation-delay: 2.6s; animation-iteration-count: infinite; }
+    .quiver.is-drawn .qv-s1 { animation-name: sparkA; }
+    .quiver.is-drawn .qv-s2 { animation-name: sparkB; }
+    .quiver.is-drawn .qv-s3 { animation-name: sparkC; }
+
+    @keyframes nodePop {
+    0% { opacity: 0; transform: scale(0); }
+    60% { opacity: 1; transform: scale(1.55); }
+    100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes drawEdge { to { stroke-dashoffset: 0; } }
+    @keyframes fadeUp { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes letterIn {
+    from { opacity: 0; transform: translateY(0.5rem) rotate(-6deg); }
+    to { opacity: 1; transform: none; }
+    }
+    @keyframes sparkA {
+    0% { stroke-dashoffset: 16; }
+    11.5%, 100% { stroke-dashoffset: -57; }
+    }
+    @keyframes sparkB {
+    0%, 11.5% { stroke-dashoffset: 16; }
+    50.5%, 100% { stroke-dashoffset: -192; }
+    }
+    @keyframes sparkC {
+    0%, 50.5% { stroke-dashoffset: 16; }
+    68.7%, 100% { stroke-dashoffset: -90; }
+    }
+
+    /* ============================================================
+    CARDS & CONTENT BLOCKS
+    ============================================================ */
+    .card {
+    position: relative;
+    padding: 1.75rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    transition: transform .4s var(--ease), box-shadow .4s var(--ease), border-color .4s var(--ease);
+    }
+    .card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--line-strong);
+    }
+    .card h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+    .card p { color: var(--muted); font-size: 0.9375rem; }
+
+    .card-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: 1.125rem;
+    display: grid;
+    place-items: center;
+    border-radius: 0.875rem;
+    background: linear-gradient(140deg, rgba(50, 71, 168, .12), rgba(232, 57, 123, .12));
+    color: var(--indigo-bright);
+    }
+    .card-icon svg { width: 1.375rem; height: 1.375rem; }
+
+    .grid { display: grid; gap: 1.25rem; }
+    @media (min-width: 40rem) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 56rem) {
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 72rem) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+
+    /* ---- Feature block: presentación ---- */
+    .intro-grid { display: grid; gap: 2rem; }
+    @media (min-width: 60rem) { .intro-grid { grid-template-columns: 1.25fr 1fr; gap: 4rem; align-items: start; } }
+
+    .prose p + p { margin-top: 1rem; }
+    .prose p { color: var(--muted); font-size: 1.0625rem; }
+    .prose strong { color: var(--ink); font-weight: 600; }
+
+    .dropcap::first-letter {
+    float: left;
+    font-family: var(--font-display);
+    font-size: 3.5rem;
+    line-height: .82;
+    padding: 0.375rem 0.625rem 0 0;
+    color: var(--indigo-bright);
+    }
+
+    .pull {
+    position: relative;
+    padding: 2rem 1.75rem;
+    border-radius: var(--radius);
+    background: linear-gradient(150deg, var(--ink), var(--indigo));
+    color: #fff;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    }
+    .pull::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, .14) 1px, transparent 1px);
+    background-size: 1.5rem 1.5rem;
+    mask-image: linear-gradient(160deg, #000, transparent 70%);
+    -webkit-mask-image: linear-gradient(160deg, #000, transparent 70%);
+    }
+    .pull > * { position: relative; }
+    .pull .tag {
+    display: inline-block;
+    font-size: 0.6875rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 0.875rem;
+    }
+    .pull h3 { color: #fff; font-size: 1.375rem; margin-bottom: 0.75rem; }
+    .pull p { color: rgba(255, 255, 255, .76); font-size: 1rem; }
+    .pull .sig {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, .16);
+    }
+    .sig-quiver { width: 100%; max-width: 15rem; height: auto; }
+    .sig-quiver .n { fill: rgba(255, 255, 255, .9); }
+    .sig-quiver .e,
+    .sig-quiver .h {
+    fill: none;
+    stroke: rgba(255, 255, 255, .45);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    }
+    .sig-quiver .t {
+    font-family: var(--font-math);
+    font-style: italic;
+    fill: #fff;
+    text-anchor: middle;
+    }
+    .sig-quiver .t.hl { fill: var(--cyan); }
+
+    /* ---- Objetivos específicos: carcaj lineal ---- */
+    .goals {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+    }
+    .goal {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    gap: 1rem;
+    align-items: start;
+    }
+    /* Cada vértice traza su propia arista hasta el siguiente: así la línea
+    termina exactamente en el último nodo en vez de desbordar la retícula. */
+    .goal::before {
+    content: "";
+    position: absolute;
+    left: calc(1.125rem - 1px);
+    top: 2.25rem;
+    bottom: -1.5rem;
+    width: 2px;
+    background: var(--seg);
+    opacity: .45;
+    }
+    .goal:last-child::before { content: none; }
+    .goal:nth-child(1) { --seg: linear-gradient(#3247A8, #6F4299); }
+    .goal:nth-child(2) { --seg: linear-gradient(#6F4299, #AB3E8A); }
+    .goal:nth-child(3) { --seg: linear-gradient(#AB3E8A, #E8397B); }
+    .goal .vertex {
+    position: relative;
+    width: 2.25rem;
+    height: 2.25rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--indigo-bright);
+    font-family: var(--font-math);
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--indigo-bright);
+    z-index: 1;
+    transition: background .35s var(--ease), color .35s var(--ease), transform .35s var(--ease);
+    }
+    .goal:hover .vertex { background: var(--indigo-bright); color: #fff; transform: scale(1.08); }
+    .vertex sub { font-size: 0.6em; line-height: 0; }
+    .goal h4 { font-size: 1.0625rem; margin-bottom: 0.25rem; }
+    .goal p { color: var(--muted); font-size: 0.9375rem; }
+
+    @media (min-width: 64rem) {
+    .goals { grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+    .goal { grid-template-columns: 1fr; gap: 1rem; align-content: start; }
+    .goal::before {
+        left: calc(1.125rem - 1px);
+        right: -2.375rem;
+        top: calc(1.125rem - 1px);
+        bottom: auto;
+        width: auto;
+        height: 2px;
+    }
+    .goal:nth-child(1) { --seg: linear-gradient(90deg, #3247A8, #6F4299); }
+    .goal:nth-child(2) { --seg: linear-gradient(90deg, #6F4299, #AB3E8A); }
+    .goal:nth-child(3) { --seg: linear-gradient(90deg, #AB3E8A, #E8397B); }
+    }
+
+    /* ---- Info tiles ---- */
+    .tiles { display: grid; gap: 1.25rem; margin-top: 2.5rem; }
+    @media (min-width: 48rem) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+
+    .tile {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.125rem;
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    border: 1px dashed var(--line-strong);
+    background: linear-gradient(160deg, rgba(255, 255, 255, .9), rgba(246, 247, 251, .5));
+    }
+    .tile .glyph {
+    width: 2.5rem;
+    height: 2.5rem;
+    display: grid;
+    place-items: center;
+    border-radius: 0.75rem;
+    background: var(--ink);
+    color: var(--cyan);
+    }
+    .tile .glyph svg { width: 1.25rem; height: 1.25rem; }
+    .tile h4 { font-size: 1.0625rem; margin-bottom: 0.375rem; }
+    .tile p { font-size: 0.9375rem; color: var(--muted); }
+    .tile em { font-style: italic; color: var(--indigo-bright); font-weight: 500; }
+
+    /* ============================================================
+    TEAM
+    ============================================================ */
+    .team-split { display: grid; gap: 2rem; margin-top: 2rem; }
+
+    .team-hero {
+    position: relative;
+    padding: 1.5rem 1.25rem 0;
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, #FFFFFF 0%, #F4F7FC 45%, #E7ECF7 100%);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    }
+    .team-hero .caption {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    }
+    .team-hero .caption b {
+    color: var(--indigo-bright);
+    font-weight: 600;
+    }
+    /* width/height del <img> fijan la proporción 1031×569; height:auto la respeta.
+    Se muestra por debajo de su resolución nativa para que reduzca, no amplíe. */
+    .team-photo {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 1.25rem;
+    filter: drop-shadow(0 0.75rem 1.25rem rgba(11, 18, 48, .16));
+    }
+
+    /* ---- Listado de integrantes actuales ---- */
+    .roster > h3 { font-size: clamp(1.375rem, 3.5vw, 1.75rem); }
+    .roster-lead { margin-top: 0.625rem; color: var(--muted); font-size: 0.9375rem; }
+    .roster-group { margin-top: 1.75rem; }
+    .roster-group h4 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.25rem;
+    font-family: var(--font-ui);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--indigo-bright);
+    }
+    .roster-group h4::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    .roster-group h4 .count { color: var(--muted); letter-spacing: 0.06em; }
+    .roster-list li {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.25rem;
+    border-bottom: 1px solid var(--line);
+    transition: background .3s var(--ease);
+    }
+    .roster-list li:last-child { border-bottom: 0; }
+    .roster-list li:hover { background: rgba(50, 71, 168, .04); }
+    .roster-list .node {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--indigo-bright);
+    box-shadow: 0 0 0 3px rgba(50, 71, 168, .12);
+    }
+    .roster-list li:hover .node { background: var(--magenta); box-shadow: 0 0 0 3px rgba(232, 57, 123, .14); }
+    .roster-list b { font-size: 0.9375rem; font-weight: 600; color: var(--ink); }
+    .roster-list .where { font-size: 0.8125rem; color: var(--muted); white-space: nowrap; }
+    .roster-list .face {
+    width: 2.375rem;
+    height: 2.375rem;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--line);
+    filter: saturate(.9);
+    transition: filter .3s var(--ease);
+    }
+    .roster-list li:hover .face { filter: saturate(1.05); }
+
+    /* La tarjeta iguala la altura del listado y la foto se centra en ella: el aire
+    sobrante se reparte arriba y abajo en vez de acumularse en un hueco. */
+    @media (min-width: 64rem) {
+    .team-split { grid-template-columns: 1.2fr 0.8fr; gap: 2.75rem; align-items: stretch; }
+    .team-hero { display: flex; flex-direction: column; padding-bottom: 1.75rem; }
+    .team-photo { margin-block: auto; }
+    }
+    .team-hero .floor {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    bottom: -2.75rem;
+    width: 62%;
+    height: 6rem;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(27, 42, 107, .22), transparent 72%);
+    filter: blur(0.75rem);
+    }
+    .team-hero .mesh {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: .75;
+    mask-image: radial-gradient(58% 48% at 50% 16%, transparent 35%, #000 80%);
+    -webkit-mask-image: radial-gradient(58% 48% at 50% 16%, transparent 35%, #000 80%);
+    }
+    .team-hero .mesh line { stroke: rgba(27, 42, 107, .13); stroke-width: 1; }
+    .team-hero .mesh circle { fill: rgba(50, 71, 168, .3); }
+
+    .people-group { margin-top: 3rem; }
+    .people-group > h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    font-size: 1.25rem;
+    margin-bottom: 1.25rem;
+    }
+    .people-group > h3::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+    }
+    .people-group > h3 .count {
+    font-family: var(--font-ui);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(50, 71, 168, .1);
+    color: var(--indigo-bright);
+    }
+
+    .people { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); }
+
+    .person {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.875rem;
+    align-items: center;
+    padding: 0.875rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    transition: border-color .3s var(--ease), transform .3s var(--ease), box-shadow .3s var(--ease);
+    }
+    .person:hover { transform: translateY(-3px); border-color: var(--magenta); box-shadow: var(--shadow-sm); }
+    .person .avatar {
+    position: relative;
+    width: 3rem;
+    height: 3rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: linear-gradient(140deg, var(--indigo), var(--ink));
+    color: #fff;
+    font-family: var(--font-math);
+    font-style: italic;
+    font-size: 1.125rem;
+    }
+    .person .avatar::after {
+    content: "";
+    position: absolute;
+    inset: -0.25rem;
+    border-radius: 50%;
+    border: 1px dashed var(--line-strong);
+    opacity: 0;
+    transition: opacity .3s var(--ease);
+    }
+    .person:hover .avatar::after { opacity: 1; }
+    .person b { display: block; font-size: 0.9375rem; font-weight: 600; color: var(--ink); line-height: 1.3; }
+    .person span { font-size: 0.8125rem; color: var(--muted); }
+    .person .role {
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--magenta);
+    margin-top: 0.1875rem;
+    }
+    .person.is-lead .avatar { width: 3.75rem; height: 3.75rem; background: linear-gradient(140deg, var(--magenta), #A62057); }
+    .person .avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    }
+
+    .alumni {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    }
+    .alumni li {
+    padding: 0.4375rem 0.875rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 0.875rem;
+    color: var(--muted);
+    transition: border-color .3s var(--ease), color .3s var(--ease);
+    }
+    .alumni li:hover { border-color: var(--indigo-bright); color: var(--ink); }
+
+    /* ============================================================
+    RESEARCH LINES
+    ============================================================ */
+    .band {
+    position: relative;
+    background: linear-gradient(180deg, var(--ink) 0%, var(--indigo) 100%);
+    color: #fff;
+    padding-block: 4.5rem;
+    overflow: hidden;
+    }
+    .band::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
+    background-size: 4rem 4rem;
+    mask-image: radial-gradient(70% 80% at 70% 20%, #000, transparent 75%);
+    -webkit-mask-image: radial-gradient(70% 80% at 70% 20%, #000, transparent 75%);
+    }
+    .band .wrap { position: relative; z-index: 1; }
+    .band .section-title, .band h3, .band h4 { color: #fff; }
+    .band .section-title em { color: var(--cyan); }
+    .band .section-lead { color: rgba(255, 255, 255, .68); }
+    .band .eyebrow { color: var(--cyan); }
+    .band .eyebrow .num { color: rgba(255, 255, 255, .5); }
+    .band .eyebrow::before { box-shadow: 0 0 0 4px rgba(90, 200, 224, .16); }
+
+    .topic {
+    position: relative;
+    padding: 1.75rem;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, .04);
+    backdrop-filter: blur(6px);
+    overflow: hidden;
+    transition: background .4s var(--ease), border-color .4s var(--ease), transform .4s var(--ease);
+    }
+    .topic:hover { background: rgba(255, 255, 255, .08); border-color: rgba(90, 200, 224, .5); transform: translateY(-4px); }
+    .topic .diag { width: 100%; height: 4.5rem; margin-bottom: 1.25rem; overflow: visible; }
+    .topic .diag line, .topic .diag path { stroke: rgba(255, 255, 255, .45); stroke-width: 1.25; fill: none; }
+    .topic .diag circle { fill: var(--cyan); }
+    .topic:hover .diag circle { fill: var(--magenta-soft); transition: fill .4s var(--ease); }
+    .topic h3 { font-size: 1.1875rem; margin-bottom: 0.5rem; }
+    .topic p { color: rgba(255, 255, 255, .66); font-size: 0.9375rem; }
+    .topic .kw {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    }
+    .topic .kw span {
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    padding: 0.1875rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .2);
+    color: rgba(255, 255, 255, .7);
+    }
+
+    .projects { margin-top: 3.5rem; display: grid; gap: 2rem; }
+    @media (min-width: 60rem) { .projects { grid-template-columns: repeat(2, 1fr); gap: 3rem; } }
+
+    .project-list { margin-top: 1.25rem; display: grid; gap: 0.75rem; }
+    .project {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+    padding: 1.125rem 1.25rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, .12);
+    background: rgba(11, 18, 48, .35);
+    transition: border-color .3s var(--ease), background .3s var(--ease);
+    }
+    .project:hover { border-color: rgba(255, 255, 255, .3); background: rgba(11, 18, 48, .6); }
+    .project .state {
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-top: 0.5rem;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 0 4px rgba(90, 200, 224, .18);
+    }
+    .project.done .state { background: rgba(255, 255, 255, .35); box-shadow: 0 0 0 4px rgba(255, 255, 255, .08); }
+    .project b { display: block; font-size: 0.9375rem; color: #fff; font-weight: 600; }
+    .project span { font-size: 0.8125rem; color: rgba(255, 255, 255, .55); }
+
+    /* ============================================================
+    TABS — productos académicos
+    ============================================================ */
+    .tabs {
+    display: flex;
+    gap: 0.375rem;
+    margin-bottom: 2rem;
+    padding: 0.375rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    overflow-x: auto;
+    scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+    flex: none;
+    padding: 0.5625rem 1.125rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: background .3s var(--ease), color .3s var(--ease);
+    }
+    .tab:hover { color: var(--ink); }
+    .tab[aria-selected="true"] { background: var(--ink); color: #fff; font-weight: 600; }
+
+    .panel[hidden] { display: none; }
+
+    .item {
+    display: grid;
+    gap: 1rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--line);
+    transition: background .3s var(--ease);
+    }
+    .item:last-child { border-bottom: 1px solid var(--line); }
+    .item .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.875rem;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    }
+    .item .meta .year {
+    font-family: var(--font-math);
+    font-size: 1rem;
+    color: var(--indigo-bright);
+    font-weight: 600;
+    }
+    .item .meta .kind {
+    padding: 0.125rem 0.5625rem;
+    border-radius: 999px;
+    background: rgba(232, 57, 123, .1);
+    color: var(--magenta);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    }
+    .item h4 { font-size: 1.125rem; }
+    .item .authors { font-size: 0.9375rem; color: var(--muted); }
+    .item .authors em { font-style: normal; color: var(--ink); font-weight: 500; }
+    .item .links { display: flex; flex-wrap: wrap; gap: 0.875rem; }
+    .item .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--indigo-bright);
+    border-bottom: 1px solid transparent;
+    transition: border-color .3s var(--ease), color .3s var(--ease);
+    }
+    .item .links a:hover { color: var(--magenta); border-bottom-color: currentColor; }
+    .item .thumb {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-sm);
+    background:
+        repeating-linear-gradient(45deg, rgba(27, 42, 107, .05) 0 8px, transparent 8px 16px),
+        linear-gradient(140deg, rgba(50, 71, 168, .14), rgba(232, 57, 123, .12));
+    border: 1px dashed var(--line-strong);
+    display: grid;
+    place-items: center;
+    font-size: 0.75rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    }
+    @media (min-width: 48rem) {
+    .item { grid-template-columns: 12rem 1fr; gap: 1.75rem; align-items: start; }
+    }
+
+    /* ============================================================
+    RESOURCES
+    ============================================================ */
+    .res {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+    transition: transform .4s var(--ease), box-shadow .4s var(--ease), border-color .4s var(--ease);
+    }
+    .res::before {
+    content: "";
+    position: absolute;
+    inset: auto -30% -60% auto;
+    width: 12rem;
+    height: 12rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(50, 71, 168, .12), transparent 70%);
+    transition: transform .5s var(--ease);
+    }
+    .res:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); border-color: var(--indigo-bright); }
+    .res:hover::before { transform: scale(1.6); }
+    .res > * { position: relative; }
+    .res .num {
+    font-family: var(--font-math);
+    font-style: italic;
+    font-size: 0.9375rem;
+    color: var(--magenta);
+    }
+    .res h3 { margin-top: 0.75rem; font-size: 1.1875rem; }
+    .res p { margin-top: 0.5rem; color: var(--muted); font-size: 0.9375rem; }
+    .res .go {
+    margin-top: auto;
+    padding-top: 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    align-self: start;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--indigo-bright);
+    }
+    .res .go svg { transition: transform .3s var(--ease); }
+    .res:hover .go svg { transform: translateX(4px); }
+
+    /* ============================================================
+    CTA + FOOTER
+    ============================================================ */
+    .cta {
+    position: relative;
+    margin-top: 4.5rem;
+    padding: 3.5rem 1.75rem;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--indigo), var(--ink) 60%, #2A1440);
+    color: #fff;
+    text-align: center;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    }
+    .cta::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, .12) 1px, transparent 1px);
+    background-size: 1.75rem 1.75rem;
+    mask-image: radial-gradient(60% 90% at 50% 50%, #000, transparent 75%);
+    -webkit-mask-image: radial-gradient(60% 90% at 50% 50%, #000, transparent 75%);
+    }
+    .cta > * { position: relative; }
+    .cta h2 { color: #fff; font-size: clamp(1.75rem, 6vw, 2.75rem); }
+    .cta p { margin: 1rem auto 0; max-width: 46ch; color: rgba(255, 255, 255, .72); }
+    .cta .hero-actions { justify-content: center; }
+
+    .footer {
+    padding-block: 3rem 2rem;
+    background: var(--ink);
+    color: rgba(255, 255, 255, .6);
+    font-size: 0.875rem;
+    }
+    .footer-grid { display: grid; gap: 2.5rem; }
+    @media (min-width: 56rem) { .footer-grid { grid-template-columns: 1.4fr 1fr 1fr; gap: 3rem; } }
+
+    .footer h4 {
+    color: #fff;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    margin-bottom: 1rem;
+    }
+    .footer a { transition: color .25s var(--ease); }
+    .footer a:hover { color: var(--cyan); }
+    .footer li + li { margin-top: 0.5rem; }
+    .footer-brand { display: flex; align-items: center; gap: 0.875rem; margin-bottom: 1rem; }
+    .footer-brand svg { width: 1.75rem; height: 3rem; flex: none; }
+    .footer-brand svg path, .footer-brand svg circle { stroke: var(--cyan); fill: none; }
+    .footer-brand svg circle { fill: var(--cyan); }
+    .footer-brand b { font-family: var(--font-display); font-size: 1.375rem; color: #fff; }
+    .footer-brand span { display: block; font-size: 0.6875rem; letter-spacing: .12em; text-transform: uppercase; }
+    .footer-bottom {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, .1);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, .45);
+    }
+
+    /* ============================================================
+    SCROLL REVEAL
+    ============================================================ */
+    .reveal {
+    opacity: 0;
+    transform: translateY(1.75rem);
+    transition: opacity .8s var(--ease), transform .8s var(--ease);
+    transition-delay: var(--rd, 0s);
+    }
+    .reveal.is-visible { opacity: 1; transform: none; }
+
+    /* ============================================================
+    MOTION PREFERENCES
+    ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+    }
+    .reveal { opacity: 1; transform: none; }
+    .quiver .qv-node, .quiver .qv-head, .quiver .qv-letter { opacity: 1; }
+    .quiver .qv-edge { stroke-dashoffset: 0; }
+    .hero h1 .word > span { transform: none; }
+    }
+    </style>
+</head>
+
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+
+<!-- ============================================================
+     NAV
+     ============================================================ -->
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#inicio" aria-label="Semillero REAl, inicio">
+      <svg class="brand-mark quiver" viewBox="30 12 100 180" aria-hidden="true">
+        <path class="qv-edge" d="M40 168.4V111.6" stroke-width="7"/>
+        <path class="qv-edge" d="M48.2 108.2 111.8 171.8" stroke-width="7"/>
+        <path class="qv-edge" d="M40 88.4C40-36 157.8 32 50.05 94.2" stroke-width="7"/>
+        <circle cx="40" cy="100" r="11"/>
+        <circle cx="40" cy="180" r="11"/>
+        <circle cx="120" cy="180" r="11"/>
+      </svg>
+      <span class="brand-text">
+        <b>Semillero REAl</b>
+        <span>UNAL · Intersedes</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" id="navLinks" aria-label="Secciones">
+      <a href="#inicio">Inicio</a>
+      <a href="#quienes-somos">¿Quiénes somos?</a>
+      <a href="#lineas">Líneas</a>
+      <a href="#productos">Productos</a>
+      <a href="#recursos">Recursos</a>
+    </nav>
+
+    <a class="nav-cta" href="#contacto">Únete al semillero</a>
+
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navDrawer" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="nav-drawer" id="navDrawer">
+  <a href="#inicio"><i>01</i> Inicio</a>
+  <a href="#quienes-somos"><i>02</i> ¿Quiénes somos?</a>
+  <a href="#lineas"><i>03</i> Líneas de investigación</a>
+  <a href="#productos"><i>04</i> Productos académicos</a>
+  <a href="#recursos"><i>05</i> Repositorio de recursos</a>
+  <a href="#contacto"><i>06</i> Únete</a>
+</div>
+
+<main id="main">
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero" id="inicio">
+  <div class="hero-dots" aria-hidden="true"></div>
+
+  <svg class="hero-graph" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g>
+      <path class="edge" d="M120 700 L300 560"/>
+      <path class="edge" d="M300 560 L250 330"/>
+      <path class="edge" d="M300 560 L520 620"/>
+      <path class="edge" d="M250 330 L470 250"/>
+      <path class="edge" d="M470 250 L700 150"/>
+      <path class="edge" d="M520 620 L760 700"/>
+      <path class="edge" d="M760 700 L980 560"/>
+      <path class="edge" d="M980 560 L1180 640"/>
+      <path class="edge" d="M980 560 L1050 330"/>
+      <path class="edge" d="M1050 330 L1300 260"/>
+      <path class="edge" d="M700 150 L1050 330"/>
+      <path class="edge" d="M470 250 L520 620"/>
+      <path class="edge" d="M1180 640 L1340 780"/>
+      <path class="edge" d="M120 700 L250 330"/>
+      <path class="edge" d="M760 700 L700 150"/>
+    </g>
+    <g>
+      <path class="pulse" d="M250 330 L470 250 L700 150 L1050 330 L1300 260"/>
+      <path class="pulse p2" d="M120 700 L300 560 L520 620 L760 700 L980 560 L1180 640"/>
+      <path class="pulse p3" d="M470 250 L520 620 L760 700 L700 150"/>
+    </g>
+    <g>
+      <circle class="halo" cx="700" cy="150" r="16"/>
+      <circle class="halo" cx="520" cy="620" r="14"/>
+      <circle class="node-hot" cx="700" cy="150" r="5"/>
+      <circle class="node-hot" cx="520" cy="620" r="5"/>
+      <circle class="node" cx="120" cy="700" r="4"/>
+      <circle class="node" cx="300" cy="560" r="4"/>
+      <circle class="node" cx="250" cy="330" r="4"/>
+      <circle class="node" cx="470" cy="250" r="4"/>
+      <circle class="node" cx="760" cy="700" r="4"/>
+      <circle class="node" cx="980" cy="560" r="4"/>
+      <circle class="node" cx="1050" cy="330" r="4"/>
+      <circle class="node" cx="1180" cy="640" r="4"/>
+      <circle class="node" cx="1300" cy="260" r="4"/>
+      <circle class="node" cx="1340" cy="780" r="4"/>
+    </g>
+  </svg>
+
+  <div class="wrap">
+    <div class="hero-grid">
+
+      <div class="hero-copy">
+        <h1>
+          <span class="word"><span>Semillero</span></span>
+          <span class="word"><span class="accent">REAl</span></span>
+        </h1>
+
+        <p class="hero-expand">
+          <span><b>R</b>epresentaciones</span>
+          <span>de <b>E</b>structuras</span>
+          <span><b>Al</b>gebraicas</span>
+        </p>
+
+        <p class="hero-text">
+          Un espacio extracurricular de formación científica, investigativa y creativa en
+          matemáticas, para estudiantes de pregrado y posgrado de las sedes Bogotá y
+          Manizales de la Universidad Nacional de Colombia.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#quienes-somos">
+            Conoce al equipo
+            <svg class="arw" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <a class="btn btn-ghost" href="#lineas">Líneas de investigación</a>
+        </div>
+
+        <ul class="hero-facts">
+          <li>
+            <span class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>
+              </svg>
+            </span>
+            <b>2</b><span class="lbl">Sedes</span>
+          </li>
+          <li>
+            <span class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16.2 5.6a3.2 3.2 0 0 1 0 5.4"/><path d="M17.4 14.6A6 6 0 0 1 21 20"/>
+              </svg>
+            </span>
+            <b>9+</b><span class="lbl">Integrantes</span>
+          </li>
+          <li>
+            <span class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9.5 12h5M9.5 16h5"/>
+              </svg>
+            </span>
+            <b>12</b><span class="lbl">Productos</span>
+          </li>
+          <li>
+            <span class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7.4 16.4 10.9 7.6M13.8 7.6l3 6.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="12" cy="6" r="2.2"/><circle cx="18" cy="16" r="2.2"/>
+              </svg>
+            </span>
+            <b>4</b><span class="lbl">Líneas</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="logo-stage">
+        <svg class="logo-rings" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="r1" cx="100" cy="100" r="92"/>
+          <circle class="r2" cx="100" cy="100" r="74"/>
+        </svg>
+
+        <svg id="heroLogo" class="quiver" viewBox="5 -12 168 232" role="img" aria-labelledby="logoTitle logoDesc">
+          <title id="logoTitle">Logo del Semillero REAl</title>
+          <desc id="logoDesc">Carcaj con tres vértices etiquetados alfa, épsilon y ele, dos flechas y un lazo sobre épsilon.</desc>
+
+          <g class="qv-fx"></g>
+
+          <path class="qv-edge" style="--len:57; --d:.55s" d="M40 168.4V111.6"/>
+          <path class="qv-edge qv-ell" style="--len:90; --d:.85s" d="M48.2 108.2 111.8 171.8"/>
+          <path class="qv-edge qv-loop" style="--len:300; --d:1.15s" d="M40 88.4C40-36 157.8 32 50.05 94.2"/>
+
+          <path class="qv-spark qv-s1" d="M40 168.4V111.6"/>
+          <path class="qv-spark qv-s2" d="M40 88.4C40-36 157.8 32 50.05 94.2"/>
+          <path class="qv-spark qv-s3" d="M48.2 108.2 111.8 171.8"/>
+
+          <g class="qv-head" style="--d:1.25s" transform="translate(40 111.6) rotate(-90)">
+            <path d="M-5.36 3.88C-4.38 1.55-2.2 .45 0 0-2.2-.45-4.38-1.55-5.36-3.88"/>
+          </g>
+          <g class="qv-head qv-ell-head" style="--d:1.45s" transform="translate(111.8 171.8) rotate(45)">
+            <path d="M-5.36 3.88C-4.38 1.55-2.2 .45 0 0-2.2-.45-4.38-1.55-5.36-3.88"/>
+          </g>
+          <g class="qv-head qv-loop-head" style="--d:1.85s" transform="translate(50.05 94.2) rotate(150)">
+            <path d="M-5.36 3.88C-4.38 1.55-2.2 .45 0 0-2.2-.45-4.38-1.55-5.36-3.88"/>
+          </g>
+
+          <circle class="qv-node" style="--d:.15s" cx="40" cy="180" r="4.2"/>
+          <circle class="qv-node n-eps" style="--d:.3s"  cx="40" cy="100" r="4.2"/>
+          <circle class="qv-node n-ell" style="--d:.45s" cx="120" cy="180" r="4.2"/>
+
+          <text class="qv-letter l-eps" style="--d:1.6s" x="60" y="105.8" font-size="26">&#x03B5;</text>
+          <text class="qv-letter" style="--d:1.75s" x="48" y="185.8" font-size="26">&#x03B1;</text>
+          <text class="qv-letter l-ell" style="--d:1.9s" x="128" y="185.8" font-size="26">&#x2113;</text>
+        </svg>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     01 — PRESENTACIÓN
+     ============================================================ -->
+<section class="section" aria-labelledby="t-presentacion">
+  <div class="wrap">
+
+    <div class="intro-grid">
+      <div class="reveal">
+        <p class="eyebrow"><span class="num">01</span> Presentación</p>
+        <h2 class="section-title" id="t-presentacion">Un lugar para <em>empezar a investigar</em> en matemáticas</h2>
+
+        <div class="prose" style="margin-top:1.5rem">
+          <p class="dropcap">
+            El semillero intersedes <strong>REAl</strong> (<strong>R</strong>epresentaciones de
+            <strong>E</strong>structuras <strong>Al</strong>gebraicas) es un espacio
+            extracurricular de formación científica, investigativa y creativa en matemáticas.
+          </p>
+          <p>
+            Involucra a estudiantes de pregrado y de posgrado de las sedes
+            <strong>Bogotá</strong> y <strong>Manizales</strong>, quienes, con la guía de
+            profesores de las dos sedes, buscan conocer y aplicar técnicas de investigación en
+            temas actuales de trabajo en álgebra.
+          </p>
+          <p>
+            El semillero surge como iniciativa para vincular a estudiantes de pregrado y
+            maestría en las actividades de investigación realizadas por el grupo homónimo, en
+            torno a las representaciones de estructuras algebraicas, utilizando métodos
+            diagramáticos y combinatorios.
+          </p>
+        </div>
+      </div>
+
+      <aside class="pull reveal" style="--rd:.1s">
+        <span class="tag">Objetivo general</span>
+        <h3>Orientar a quien quiera iniciar investigación en matemáticas</h3>
+        <p>
+          El semillero REAl busca orientar a todas las personas interesadas en iniciar
+          investigación en matemáticas, haciendo un estudio colaborativo y participativo
+          intersedes, en métodos y técnicas actuales en el área de representaciones de
+          estructuras algebraicas.
+        </p>
+        <div class="sig">
+          <svg class="sig-quiver" viewBox="0 0 236 56" role="img" aria-label="Carcaj R flecha épsilon flecha alfa flecha ele, que deletrea REAl">
+            <path class="e" d="M27 18H74"/>
+            <path class="e" d="M94 18H140"/>
+            <path class="e" d="M160 18H207"/>
+            <g class="h" transform="translate(76 18)"><path d="M-5.36 3.88C-4.38 1.55-2.2 .45 0 0-2.2-.45-4.38-1.55-5.36-3.88"/></g>
+            <g class="h" transform="translate(142 18)"><path d="M-5.36 3.88C-4.38 1.55-2.2 .45 0 0-2.2-.45-4.38-1.55-5.36-3.88"/></g>
+            <g class="h" transform="translate(209 18)"><path d="M-5.36 3.88C-4.38 1.55-2.2 .45 0 0-2.2-.45-4.38-1.55-5.36-3.88"/></g>
+            <circle class="n" cx="18" cy="18" r="3.4"/>
+            <circle class="n" cx="85" cy="18" r="3.4"/>
+            <circle class="n" cx="151" cy="18" r="3.4"/>
+            <circle class="n" cx="218" cy="18" r="3.4"/>
+            <text class="t hl" x="18" y="48" font-size="21">R</text>
+            <text class="t" x="85" y="48" font-size="21">&#x03B5;</text>
+            <text class="t" x="151" y="48" font-size="21">&#x03B1;</text>
+            <text class="t hl" x="218" y="48" font-size="21">&#x2113;</text>
+          </svg>
+        </div>
+      </aside>
+    </div>
+
+    <div class="rule" role="presentation"></div>
+
+    <div class="reveal">
+      <p class="eyebrow"><span class="num">01.1</span> Objetivos específicos</p>
+      <h2 class="section-title">Cuatro vértices, <em>un mismo camino</em></h2>
+    </div>
+
+    <ol class="goals">
+      <li class="goal reveal">
+        <span class="vertex" aria-hidden="true"><span>v<sub>1</sub></span></span>
+        <div>
+          <h4>Difundir el conocimiento</h4>
+          <p>Estimular la difusión del conocimiento mediante la presentación de pósteres y ponencias en eventos académicos.</p>
+        </div>
+      </li>
+      <li class="goal reveal">
+        <span class="vertex" aria-hidden="true"><span>v<sub>2</sub></span></span>
+        <div>
+          <h4>Trabajo colaborativo</h4>
+          <p>Promover estrategias de trabajo colaborativo entre docentes y estudiantes en torno a métodos diagramáticos y combinatorios.</p>
+        </div>
+      </li>
+      <li class="goal reveal">
+        <span class="vertex" aria-hidden="true"><span>v<sub>3</sub></span></span>
+        <div>
+          <h4>Redes entre sedes</h4>
+          <p>Contribuir a la formación de redes de conocimiento entre las sedes Bogotá y Manizales.</p>
+        </div>
+      </li>
+      <li class="goal reveal">
+        <span class="vertex" aria-hidden="true"><span>v<sub>4</sub></span></span>
+        <div>
+          <h4>Acompañar el inicio</h4>
+          <p>Orientar a los estudiantes que inician su acercamiento a la investigación en matemáticas.</p>
+        </div>
+      </li>
+    </ol>
+
+    <div class="tiles">
+      <div class="tile reveal">
+        <span class="glyph" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v14"/><path d="M4 19h16"/><path d="M8 8h6M8 12h6"/>
+          </svg>
+        </span>
+        <div>
+          <h4>Requisitos</h4>
+          <p>Para hacer parte de nuestro semillero es conveniente haber cursado <em>Álgebra lineal</em>. Es deseable haber cursado <em>Grupos y anillos</em>.</p>
+        </div>
+      </div>
+
+      <div class="tile reveal" style="--rd:.08s">
+        <span class="glyph" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>
+          </svg>
+        </span>
+        <div>
+          <h4>Horarios</h4>
+          <p>El horario para las sesiones generales de trabajo se define al comienzo de cada semestre.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     02 — ¿QUIÉNES SOMOS?
+     ============================================================ -->
+<section class="section" id="quienes-somos" aria-labelledby="t-quienes">
+  <div class="wrap">
+
+    <div class="section-head reveal">
+      <p class="eyebrow"><span class="num">02</span> ¿Quiénes somos?</p>
+      <h2 class="section-title" id="t-quienes">Las personas detrás del <em>carcaj</em></h2>
+      <p class="section-lead">
+        Profesores, estudiantes de pregrado y posgrado, y egresados de las sedes Bogotá y
+        Manizales, trabajando sobre un mismo conjunto de problemas.
+      </p>
+    </div>
+
+    <div class="team-split">
+      <figure class="team-hero reveal">
+        <svg class="mesh" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="60" y1="340" x2="200" y2="120"/>
+          <line x1="200" y1="120" x2="420" y2="60"/>
+          <line x1="420" y1="60" x2="640" y2="130"/>
+          <line x1="640" y1="130" x2="820" y2="70"/>
+          <line x1="820" y1="70" x2="940" y2="300"/>
+          <line x1="200" y1="120" x2="360" y2="330"/>
+          <line x1="640" y1="130" x2="560" y2="350"/>
+          <circle cx="60" cy="340" r="4"/><circle cx="200" cy="120" r="4"/>
+          <circle cx="420" cy="60" r="4"/><circle cx="640" cy="130" r="4"/>
+          <circle cx="820" cy="70" r="4"/><circle cx="940" cy="300" r="4"/>
+          <circle cx="360" cy="330" r="4"/><circle cx="560" cy="350" r="4"/>
+        </svg>
+        <figcaption class="caption">
+          Sesión de cierre de semestre — <b>encuentro intersedes</b>, Bogotá 2026
+        </figcaption>
+        <div class="floor" aria-hidden="true"></div>
+        <img class="team-photo" src="resources/grupo_recorte_limpio.png" alt="Integrantes actuales del Semillero REAl" loading="lazy" width="1031" height="569">
+      </figure>
+
+      <div class="roster reveal">
+        <h3>Integrantes actuales</h3>
+        <p class="roster-lead">
+          Nueve personas de las sedes Bogotá y Manizales participan en las sesiones
+          generales de este semestre.
+        </p>
+
+        <div class="roster-group">
+          <h4>Estudiantes de pregrado <span class="count">06</span></h4>
+          <ul class="roster-list">
+            <li><span class="node" aria-hidden="true"></span><img class="face" src="resources/people/p01.jpg" alt="" loading="lazy" width="320" height="320"><b>Santiago Herrera Peña</b><span class="where">Bogotá</span></li>
+            <li><span class="node" aria-hidden="true"></span><img class="face" src="resources/people/p02.jpg" alt="" loading="lazy" width="320" height="320"><b>Juan David Cortés Molina</b><span class="where">Manizales</span></li>
+            <li><span class="node" aria-hidden="true"></span><img class="face" src="resources/people/p04.jpg" alt="" loading="lazy" width="320" height="320"><b>Nicolás Vargas Ruiz</b><span class="where">Bogotá</span></li>
+            <li><span class="node" aria-hidden="true"></span><img class="face" src="resources/people/p06.jpg" alt="" loading="lazy" width="320" height="320"><b>Laura Sofía Mejía Ortiz</b><span class="where">Bogotá</span></li>
+            <li><span class="node" aria-hidden="true"></span><img class="face" src="resources/people/p10.jpg" alt="" loading="lazy" width="320" height="320"><b>Valentina Ocampo Duque</b><span class="where">Manizales</span></li>
+            <li><span class="node" aria-hidden="true"></span><img class="face" src="resources/people/p11.jpg" alt="" loading="lazy" width="320" height="320"><b>Mateo Salazar Gil</b><span class="where">Bogotá</span></li>
+          </ul>
+        </div>
+
+        <div class="roster-group">
+          <h4>Estudiantes de posgrado <span class="count">03</span></h4>
+          <ul class="roster-list">
+            <li><span class="node" aria-hidden="true"></span><img class="face" src="resources/people/p08.jpg" alt="" loading="lazy" width="320" height="320"><b>Daniel Arango Botero</b><span class="where">Maestría · Bogotá</span></li>
+            <li><span class="node" aria-hidden="true"></span><img class="face" src="resources/people/p09.jpg" alt="" loading="lazy" width="320" height="320"><b>Andrea Castaño Ríos</b><span class="where">Maestría · Manizales</span></li>
+            <li><span class="node" aria-hidden="true"></span><img class="face" src="resources/people/p12.jpg" alt="" loading="lazy" width="320" height="320"><b>Paula Jiménez Lozano</b><span class="where">Doctorado · Bogotá</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="people-group reveal">
+      <h3>Profesores <span class="count">Coordinación</span></h3>
+      <ul class="people">
+        <li class="person is-lead">
+          <span class="avatar"><img src="resources/people/gonzalo-medina.jpg" alt="Dr. Gonzalo Medina" loading="lazy" width="480" height="480"></span>
+          <span><b>Dr. Gonzalo Medina</b><span class="role">Director</span><span>Depto. de Matemáticas y Estadística · Sede Manizales</span></span>
+        </li>
+        <li class="person is-lead">
+          <span class="avatar"><img src="resources/people/ivon-dorado.jpg" alt="Dra. Ivon Dorado" loading="lazy" width="480" height="480"></span>
+          <span><b>Dra. Ivon Dorado</b><span class="role">Codirectora</span><span>Depto. de Matemáticas · Sede Bogotá</span></span>
+        </li>
+        <li class="person is-lead">
+          <span class="avatar"><img src="resources/people/claudio-rodriguez.jpg" alt="Dr. Claudio Rodríguez" loading="lazy" width="480" height="480"></span>
+          <span><b>Dr. Claudio Rodríguez</b><span class="role">Codirector</span><span>Depto. de Matemáticas · Sede Bogotá</span></span>
+        </li>
+        <li class="person is-lead">
+          <span class="avatar"><img src="resources/people/mindy-huerta.jpg" alt="Dra. Mindy Huerta" loading="lazy" width="480" height="480"></span>
+          <span><b>Dra. Mindy Huerta</b><span class="role">Profesora participante internacional</span><span>Facultad de Ciencias · UNAM, Ciudad de México</span></span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="people-group reveal">
+      <h3>Egresados e integrantes antiguos <span class="count">Historial</span></h3>
+      <ul class="alumni">
+        <li>Sebastián Núñez Parra</li><li>Diana Marcela Guzmán</li><li>Felipe Andrade Soto</li>
+        <li>Catalina Ospina Vélez</li><li>Julián Ramírez Cano</li><li>Ana María Torres Gil</li>
+        <li>Óscar Beltrán Ruano</li><li>Natalia Quintero Páez</li><li>Esteban Muñoz Vidal</li>
+        <li>Carolina Pineda Roa</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     03 — LÍNEAS DE INVESTIGACIÓN
+     ============================================================ -->
+<section class="band" id="lineas" aria-labelledby="t-lineas">
+  <div class="wrap">
+
+    <div class="section-head reveal">
+      <p class="eyebrow"><span class="num">03</span> Líneas de investigación</p>
+      <h2 class="section-title" id="t-lineas">Temas que <em>trabajamos</em></h2>
+      <p class="section-lead">
+        Cuatro frentes complementarios alrededor de las representaciones de estructuras
+        algebraicas, abordados con métodos diagramáticos y combinatorios.
+      </p>
+    </div>
+
+    <div class="grid grid-4">
+      <article class="topic reveal">
+        <svg class="diag" viewBox="0 0 120 60" aria-hidden="true">
+          <line x1="20" y1="45" x2="20" y2="18"/><line x1="20" y1="18" x2="60" y2="18"/><line x1="60" y1="18" x2="100" y2="45"/>
+          <circle cx="20" cy="45" r="4"/><circle cx="20" cy="18" r="4"/><circle cx="60" cy="18" r="4"/><circle cx="100" cy="45" r="4"/>
+        </svg>
+        <h3>Carcajes y sus representaciones</h3>
+        <p>Clasificación de representaciones indescomponibles y criterios de tipo de representación finito.</p>
+        <div class="kw"><span>quivers</span><span>tipo finito</span></div>
+      </article>
+
+      <article class="topic reveal" style="--rd:.08s">
+        <svg class="diag" viewBox="0 0 120 60" aria-hidden="true">
+          <path d="M25 42 C25 4 85 4 85 42"/><line x1="25" y1="42" x2="85" y2="42"/>
+          <circle cx="25" cy="42" r="4"/><circle cx="85" cy="42" r="4"/><circle cx="55" cy="17" r="4"/>
+        </svg>
+        <h3>Álgebras de caminos</h3>
+        <p>Ideales admisibles, relaciones y presentaciones por generadores del álgebra asociada a un carcaj.</p>
+        <div class="kw"><span>path algebras</span><span>ideales</span></div>
+      </article>
+
+      <article class="topic reveal" style="--rd:.16s">
+        <svg class="diag" viewBox="0 0 120 60" aria-hidden="true">
+          <line x1="30" y1="12" x2="90" y2="12"/><line x1="30" y1="48" x2="90" y2="48"/>
+          <line x1="30" y1="12" x2="30" y2="48"/><line x1="90" y1="12" x2="90" y2="48"/>
+          <line x1="30" y1="12" x2="90" y2="48"/>
+          <circle cx="30" cy="12" r="4"/><circle cx="90" cy="12" r="4"/><circle cx="30" cy="48" r="4"/><circle cx="90" cy="48" r="4"/>
+        </svg>
+        <h3>Métodos combinatorios</h3>
+        <p>Conjuntos parcialmente ordenados, conteo de módulos y técnicas de enumeración aplicadas al álgebra.</p>
+        <div class="kw"><span>posets</span><span>conteo</span></div>
+      </article>
+
+      <article class="topic reveal" style="--rd:.24s">
+        <svg class="diag" viewBox="0 0 120 60" aria-hidden="true">
+          <line x1="60" y1="30" x2="25" y2="12"/><line x1="60" y1="30" x2="25" y2="48"/>
+          <line x1="60" y1="30" x2="95" y2="12"/><line x1="60" y1="30" x2="95" y2="48"/>
+          <circle cx="60" cy="30" r="4"/><circle cx="25" cy="12" r="4"/><circle cx="25" cy="48" r="4"/>
+          <circle cx="95" cy="12" r="4"/><circle cx="95" cy="48" r="4"/>
+        </svg>
+        <h3>Métodos diagramáticos</h3>
+        <p>Diagramas de Auslander–Reiten y descripciones categóricas de familias de módulos.</p>
+        <div class="kw"><span>diagramas</span><span>categorías</span></div>
+      </article>
+    </div>
+
+    <div class="projects">
+      <div class="reveal">
+        <h3 style="font-size:1.375rem">Proyectos activos</h3>
+        <div class="project-list">
+          <article class="project">
+            <span class="state" aria-hidden="true"></span>
+            <div><b>Representaciones de carcajes de tipo Dynkin sobre cuerpos finitos</b><span>2025 – actual · Bogotá &amp; Manizales · 4 integrantes</span></div>
+          </article>
+          <article class="project">
+            <span class="state" aria-hidden="true"></span>
+            <div><b>Invariantes combinatorios en álgebras de caminos con relaciones</b><span>2025 – actual · Manizales · 3 integrantes</span></div>
+          </article>
+          <article class="project">
+            <span class="state" aria-hidden="true"></span>
+            <div><b>Cálculo computacional de carcajes de Auslander–Reiten con QPA</b><span>2026 – actual · Bogotá · 2 integrantes</span></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="reveal" style="--rd:.1s">
+        <h3 style="font-size:1.375rem">Proyectos finalizados</h3>
+        <div class="project-list">
+          <article class="project done">
+            <span class="state" aria-hidden="true"></span>
+            <div><b>Módulos indescomponibles sobre álgebras hereditarias</b><span>2023 – 2024 · Bogotá · Finalizado</span></div>
+          </article>
+          <article class="project done">
+            <span class="state" aria-hidden="true"></span>
+            <div><b>Posets y reticulados asociados a representaciones de carcajes</b><span>2023 – 2024 · Manizales · Finalizado</span></div>
+          </article>
+          <article class="project done">
+            <span class="state" aria-hidden="true"></span>
+            <div><b>Seminario introductorio de teoría de representaciones</b><span>2022 – 2023 · Intersedes · Finalizado</span></div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     04 — PRODUCTOS ACADÉMICOS
+     ============================================================ -->
+<section class="section" id="productos" aria-labelledby="t-productos">
+  <div class="wrap">
+
+    <div class="section-head reveal">
+      <p class="eyebrow"><span class="num">04</span> Productos académicos</p>
+      <h2 class="section-title" id="t-productos">Lo que <em>hemos publicado</em></h2>
+      <p class="section-lead">
+        Ponencias, pósteres, artículos y trabajos de grado producidos por integrantes
+        del semillero.
+      </p>
+    </div>
+
+    <div class="reveal">
+      <div class="tabs" role="tablist" aria-label="Tipos de producto académico">
+        <button class="tab" role="tab" id="tab-ponencias" aria-controls="panel-ponencias" aria-selected="true">Ponencias orales</button>
+        <button class="tab" role="tab" id="tab-posters" aria-controls="panel-posters" aria-selected="false">Pósteres</button>
+        <button class="tab" role="tab" id="tab-articulos" aria-controls="panel-articulos" aria-selected="false">Artículos</button>
+        <button class="tab" role="tab" id="tab-trabajos" aria-controls="panel-trabajos" aria-selected="false">Trabajos de grado</button>
+      </div>
+
+      <div class="panel" id="panel-ponencias" role="tabpanel" aria-labelledby="tab-ponencias" tabindex="0">
+        <article class="item">
+          <div class="thumb" aria-hidden="true">Foto / video</div>
+          <div>
+            <p class="meta"><span class="year">2025</span><span class="kind">Ponencia</span><span>Encuentro Nacional de Álgebra</span></p>
+            <h4>Representaciones indescomponibles de carcajes de tipo A<sub>n</sub></h4>
+            <p class="authors"><em>Santiago Herrera Peña</em>, Andrés Felipe Rojas</p>
+            <p class="links"><a href="#">Ver resumen</a><a href="#">Diapositivas</a><a href="#">Video</a></p>
+          </div>
+        </article>
+        <article class="item">
+          <div class="thumb" aria-hidden="true">Foto / video</div>
+          <div>
+            <p class="meta"><span class="year">2024</span><span class="kind">Ponencia</span><span>Congreso Colombiano de Matemáticas</span></p>
+            <h4>Una introducción combinatoria a las álgebras de caminos</h4>
+            <p class="authors"><em>Daniel Arango Botero</em>, Marcela Restrepo Ávila</p>
+            <p class="links"><a href="#">Ver resumen</a><a href="#">Diapositivas</a></p>
+          </div>
+        </article>
+      </div>
+
+      <div class="panel" id="panel-posters" role="tabpanel" aria-labelledby="tab-posters" tabindex="0" hidden>
+        <article class="item">
+          <div class="thumb" aria-hidden="true">Póster</div>
+          <div>
+            <p class="meta"><span class="year">2025</span><span class="kind">Póster</span><span>Jornadas de Investigación FCEN</span></p>
+            <h4>Conteo de submódulos en representaciones de carcajes finitos</h4>
+            <p class="authors"><em>Laura Sofía Mejía Ortiz</em>, Valentina Ocampo Duque</p>
+            <p class="links"><a href="#">Descargar PDF</a><a href="#">Galería</a></p>
+          </div>
+        </article>
+        <article class="item">
+          <div class="thumb" aria-hidden="true">Póster</div>
+          <div>
+            <p class="meta"><span class="year">2024</span><span class="kind">Póster</span><span>Semana de la Ciencia</span></p>
+            <h4>Diagramas de Auslander–Reiten: una guía visual</h4>
+            <p class="authors"><em>Nicolás Vargas Ruiz</em>, Mateo Salazar Gil</p>
+            <p class="links"><a href="#">Descargar PDF</a></p>
+          </div>
+        </article>
+      </div>
+
+      <div class="panel" id="panel-articulos" role="tabpanel" aria-labelledby="tab-articulos" tabindex="0" hidden>
+        <article class="item">
+          <div class="thumb" aria-hidden="true">Artículo</div>
+          <div>
+            <p class="meta"><span class="year">2025</span><span class="kind">Artículo</span><span>Revista de Álgebra y Combinatoria, vol. 12</span></p>
+            <h4>Invariantes de carcajes con relaciones admisibles</h4>
+            <p class="authors"><em>Andrea Castaño Ríos</em>, Camilo Estrada Nieto, Paula Jiménez Lozano</p>
+            <p class="links"><a href="#">DOI</a><a href="#">arXiv</a><a href="#">PDF</a></p>
+          </div>
+        </article>
+      </div>
+
+      <div class="panel" id="panel-trabajos" role="tabpanel" aria-labelledby="tab-trabajos" tabindex="0" hidden>
+        <article class="item">
+          <div class="thumb" aria-hidden="true">Pregrado</div>
+          <div>
+            <p class="meta"><span class="year">2025</span><span class="kind">Pregrado</span><span>Trabajo de grado · Matemáticas</span></p>
+            <h4>Clasificación de representaciones de carcajes de tipo Dynkin</h4>
+            <p class="authors"><em>Juan David Cortés Molina</em> · Director: Andrés Felipe Rojas</p>
+            <p class="links"><a href="#">Repositorio UNAL</a></p>
+          </div>
+        </article>
+        <article class="item">
+          <div class="thumb" aria-hidden="true">Posgrado</div>
+          <div>
+            <p class="meta"><span class="year">2024</span><span class="kind">Posgrado</span><span>Tesis de maestría · Ciencias – Matemáticas</span></p>
+            <h4>Métodos combinatorios para el cálculo de módulos inclinantes</h4>
+            <p class="authors"><em>Daniel Arango Botero</em> · Director: Marcela Restrepo Ávila</p>
+            <p class="links"><a href="#">Repositorio UNAL</a><a href="#">Resumen</a></p>
+          </div>
+        </article>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     05 — REPOSITORIO DE RECURSOS
+     ============================================================ -->
+<section class="section" id="recursos" aria-labelledby="t-recursos">
+  <div class="wrap">
+
+    <div class="section-head reveal">
+      <p class="eyebrow"><span class="num">05</span> Repositorio de recursos</p>
+      <h2 class="section-title" id="t-recursos">Material para <em>seguir el camino</em></h2>
+      <p class="section-lead">
+        Bibliografía, plantillas, software y archivos compartidos que usamos en las
+        sesiones del semillero.
+      </p>
+    </div>
+
+    <div class="grid grid-4">
+      <a class="res reveal" href="#">
+        <span class="num">01</span>
+        <h3>Bibliografía</h3>
+        <p>Libros, notas de clase y artículos de referencia sobre representaciones de álgebras.</p>
+        <span class="go">Explorar
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </a>
+
+      <a class="res reveal" style="--rd:.08s" href="#">
+        <span class="num">02</span>
+        <h3>Plantillas</h3>
+        <p>Plantillas LaTeX para pósteres, presentaciones y trabajos de grado del semillero.</p>
+        <span class="go">Descargar
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </a>
+
+      <a class="res reveal" style="--rd:.16s" href="#">
+        <span class="num">03</span>
+        <h3>Software</h3>
+        <p>Enlaces a GAP, SageMath, QPA y otras herramientas de cálculo simbólico.</p>
+        <span class="go">Ver enlaces
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </a>
+
+      <a class="res reveal" style="--rd:.24s" href="#">
+        <span class="num">04</span>
+        <h3>Carpeta compartida</h3>
+        <p>Acceso al Drive con actas, grabaciones y material de las sesiones de trabajo.</p>
+        <span class="go">Abrir Drive
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </a>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta reveal" id="contacto">
+      <h2>¿Quieres <em style="font-family:var(--font-math);color:var(--cyan)">unirte</em> al semillero?</h2>
+      <p>
+        No necesitas experiencia previa en investigación: basta con haber cursado Álgebra
+        lineal. Escríbenos y te contamos cómo participar en las sesiones del semestre en curso.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="mailto:semillero.real@unal.edu.co">
+          Escríbenos
+          <svg class="arw" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <a class="btn btn-ghost" href="#inicio">Volver al inicio</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+
+      <div>
+        <div class="footer-brand">
+          <svg viewBox="30 12 100 180" aria-hidden="true">
+            <path d="M40 168.4V111.6" stroke-width="7"/>
+            <path d="M48.2 108.2 111.8 171.8" stroke-width="7"/>
+            <path d="M40 88.4C40-36 157.8 32 50.05 94.2" stroke-width="7"/>
+            <circle cx="40" cy="100" r="11"/><circle cx="40" cy="180" r="11"/><circle cx="120" cy="180" r="11"/>
+          </svg>
+          <span>
+            <b>Semillero REAl</b>
+            <span>Representaciones de Estructuras Algebraicas</span>
+          </span>
+        </div>
+        <p style="max-width:38ch">
+          Semillero intersedes adscrito a la Facultad de Ciencias de la Universidad Nacional
+          de Colombia. Creado el 14 de octubre de 2022.
+        </p>
+      </div>
+
+      <div>
+        <h4>Navegación</h4>
+        <ul>
+          <li><a href="#inicio">Inicio</a></li>
+          <li><a href="#quienes-somos">¿Quiénes somos?</a></li>
+          <li><a href="#lineas">Líneas de investigación</a></li>
+          <li><a href="#productos">Productos académicos</a></li>
+          <li><a href="#recursos">Repositorio de recursos</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Contacto</h4>
+        <ul>
+          <li><a href="mailto:semillero.real@unal.edu.co">semillero.real@unal.edu.co</a></li>
+          <li>Departamento de Matemáticas · Bogotá</li>
+          <li>Departamento de Matemáticas · Manizales</li>
+          <li><a href="https://fcen.unal.edu.co/menu/investigacion-y-extension/capacidades-grupos-semilleros-y-laboratorios/">Volver a Investigación y extensión</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 Semillero REAl · Universidad Nacional de Colombia</span>
+      <span>Creado el 14 de octubre de 2022 · Sedes Bogotá y Manizales</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Logo drawing on load ---------- */
+  const heroLogo = document.getElementById("heroLogo");
+  const brandMark = document.querySelector(".brand-mark");
+
+  /* ---------- Bursts fired when the pulse reaches each vertex ---------- */
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const fxLayer = heroLogo && heroLogo.querySelector(".qv-fx");
+  const leadSpark = heroLogo && heroLogo.querySelector(".qv-s1");
+
+  /* Progreso del ciclo (0–1) en que el pulso llega a cada vértice */
+  const HITS = [
+    { p: 0, x: 40, y: 180, color: "#FFFFFF" },
+    { p: 0.115, x: 40, y: 100, color: "#5AC8E0" },
+    { p: 0.505, x: 40, y: 100, color: "#5AC8E0" },
+    { p: 0.687, x: 120, y: 180, color: "#FF6FA1" }
+  ];
+
+  function burst(hit) {
+    const sides = 5 + Math.floor(Math.random() * 4);
+    const offset = Math.random() * Math.PI * 2;
+    const points = [];
+    for (let i = 0; i < sides; i++) {
+      const angle = offset + (i / sides) * Math.PI * 2 + (Math.random() - 0.5) * 0.7;
+      const radius = 11 + Math.random() * 13;
+      points.push(
+        (hit.x + Math.cos(angle) * radius).toFixed(1) + "," +
+        (hit.y + Math.sin(angle) * radius).toFixed(1)
+      );
+    }
+    const poly = document.createElementNS(SVG_NS, "polygon");
+    poly.setAttribute("class", "qv-burst");
+    poly.setAttribute("points", points.join(" "));
+    poly.style.setProperty("--c", hit.color);
+    fxLayer.appendChild(poly);
+    poly.addEventListener("animationend", function () { poly.remove(); });
+  }
+
+  /* Leer el progreso real de la animación (en vez de temporizadores propios)
+     mantiene los estallidos pegados al pulso aunque la pestaña se suspenda. */
+  let sparkAnim = null;
+  let lastProgress = -1;
+  let armed = HITS.map(function () { return true; });
+
+  function watchPulse() {
+    if (!sparkAnim && leadSpark.getAnimations) {
+      sparkAnim = leadSpark.getAnimations()[0] || null;
+    }
+    if (sparkAnim && sparkAnim.effect) {
+      const progress = sparkAnim.effect.getComputedTiming().progress;
+      if (progress != null) {
+        if (progress < lastProgress) {
+          armed = HITS.map(function () { return true; });
+        }
+        HITS.forEach(function (hit, i) {
+          if (armed[i] && progress >= hit.p) {
+            armed[i] = false;
+            burst(hit);
+          }
+        });
+        lastProgress = progress;
+      }
+    }
+    requestAnimationFrame(watchPulse);
+  }
+
+  requestAnimationFrame(function () {
+    if (heroLogo) heroLogo.classList.add("is-drawn");
+    if (brandMark) brandMark.classList.add("is-drawn");
+    if (fxLayer && leadSpark && !reduced) watchPulse();
+  });
+
+  /* ---------- Nav state + logo travel ---------- */
+  const nav = document.getElementById("nav");
+  const stage = document.querySelector(".logo-stage");
+  const hero = document.getElementById("inicio");
+  let ticking = false;
+
+  function onScroll() {
+    const y = window.scrollY;
+    nav.classList.toggle("is-stuck", y > 40);
+
+    if (!reduced && heroLogo && hero) {
+      const span = hero.offsetHeight * 0.75;
+      const p = Math.min(1, Math.max(0, y / span));
+      const eased = p * p;
+      /* Los % de translate son relativos a la caja del SVG, que incluye el aire
+         del viewBox para los estallidos; 128/168 lo descuenta para que el
+         recorrido en pantalla sea el mismo. */
+      const boxRatio = 128 / 168;
+      heroLogo.style.transform =
+        "translate(" + (-eased * 14 * boxRatio) + "%," + (-eased * 26 * boxRatio) + "%) scale(" + (1 - eased * 0.72) + ") rotate(" + (-eased * 8) + "deg)";
+      heroLogo.style.opacity = String(1 - eased * 1.15);
+      if (stage) stage.style.opacity = String(1 - eased * 0.9);
+    }
+    ticking = false;
+  }
+
+  window.addEventListener("scroll", function () {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(onScroll);
+    }
+  }, { passive: true });
+  onScroll();
+
+  /* ---------- Mobile drawer ---------- */
+  const toggle = document.getElementById("navToggle");
+  const drawer = document.getElementById("navDrawer");
+
+  function closeDrawer() {
+    drawer.classList.remove("is-open");
+    toggle.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+  }
+
+  toggle.addEventListener("click", function () {
+    const open = drawer.classList.toggle("is-open");
+    toggle.setAttribute("aria-expanded", String(open));
+    document.body.style.overflow = open ? "hidden" : "";
+    if (open) {
+      drawer.querySelectorAll("a").forEach(function (a, i) {
+        a.style.animationDelay = (0.12 + i * 0.06) + "s";
+      });
+    }
+  });
+
+  drawer.querySelectorAll("a").forEach(function (a) {
+    a.addEventListener("click", closeDrawer);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && drawer.classList.contains("is-open")) closeDrawer();
+  });
+
+  /* ---------- Scroll reveal ---------- */
+  const revealables = document.querySelectorAll(".reveal");
+
+  if ("IntersectionObserver" in window && !reduced) {
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -12% 0px", threshold: 0.12 });
+    revealables.forEach(function (el) { io.observe(el); });
+  } else {
+    revealables.forEach(function (el) { el.classList.add("is-visible"); });
+  }
+
+  /* ---------- Scrollspy ---------- */
+  const links = Array.prototype.slice.call(document.querySelectorAll(".nav-links a"));
+  const sections = links
+    .map(function (a) { return document.querySelector(a.getAttribute("href")); })
+    .filter(Boolean);
+
+  if ("IntersectionObserver" in window && sections.length) {
+    const spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (a) {
+          a.classList.toggle("is-active", a.getAttribute("href") === "#" + entry.target.id);
+        });
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    sections.forEach(function (s) { spy.observe(s); });
+  }
+
+  /* ---------- Tabs ---------- */
+  const tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+
+  function selectTab(tab) {
+    tabs.forEach(function (t) {
+      const selected = t === tab;
+      t.setAttribute("aria-selected", String(selected));
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !selected;
+    });
+  }
+
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener("click", function () { selectTab(tab); });
+    tab.addEventListener("keydown", function (e) {
+      const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!dir) return;
+      e.preventDefault();
+      const next = tabs[(i + dir + tabs.length) % tabs.length];
+      next.focus();
+      selectTab(next);
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

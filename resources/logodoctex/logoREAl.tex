@@ -1,0 +1,38 @@
+% Logo of the REAL seminar.
+% x/y set the distance between vertices; every other length is tuned for x=y=2cm.
+% To reuse it elsewhere, copy the tikzpicture and wrap it in \scalebox{<factor>}{...}.
+
+\documentclass[border=2mm]{standalone}
+\usepackage{fourier}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\begin{document}
+	\begin{tikzpicture}[
+		x=2cm, y=2cm,
+		line width=0.26mm,
+		font=\fontsize{18}{18}\selectfont,
+		arrow/.style={-{To[length=1.6mm, width=2.2mm]},
+		   shorten <=2.9mm, shorten >=2.9mm},
+		letter/.style={anchor=base west, yshift=-1.45mm}]
+
+		% without this the page grows up to the loop's control points
+		\useasboundingbox (-0.06,-0.08) rectangle (1.32,2.03);
+
+		\coordinate (epsilon) at (0,1);
+		\coordinate (alpha)   at (0,0);
+		\coordinate (ell)     at (1,0);
+
+		\fill (epsilon) circle (0.85mm);
+		\fill (alpha) circle (0.85mm);
+		\fill (ell) circle (0.85mm);
+
+		\draw[arrow] (alpha) -- (epsilon);
+		\draw[arrow] (epsilon) -- (ell);
+		\draw[arrow] (epsilon) .. controls +(90:1.7) and +(30:1.7) .. (epsilon);
+
+		\node[letter, xshift=5mm] at (epsilon) {$\varepsilon$};
+		\node[letter, xshift=2mm] at (alpha)   {$\alpha$};
+		\node[letter, xshift=2mm] at (ell)     {$\ell$};
+	\end{tikzpicture}
+\end{document}
