@@ -16,6 +16,12 @@ intersedes REAl (Representaciones de Estructuras Algebraicas), Universidad Nacio
   - `resources/logodoctex/` — fuente LaTeX del logo (`logoREAl.tex`) y artefactos de compilación
     (ignorados en git salvo el `.tex` y el `.pdf`).
   - `resources/other/` — fotos/logos varios aún sin usar en el sitio.
+- `video/` — video de presentación del semillero que usa su página en fcen.unal.edu.co
+  (https://fcen.unal.edu.co/semillero-real/): `semillero_real_video.mp4` (versión web, 720×1280,
+  ~19 MB, archivo normal de git) y `semillero_real_video.jpg` (su portada). Vercel los sirve en
+  https://semilleroreal.vercel.app/video/. El original (1080×1920, 293 MB) está en
+  `video/original/` con **Git LFS** solo como copia maestra: `.vercelignore` lo deja fuera del
+  despliegue, porque Vercel no sirve archivos LFS sin activarlo y servirlo gastaría la cuota de LFS.
 
 ## Despliegue
 
@@ -69,3 +75,9 @@ intersedes REAl (Representaciones de Estructuras Algebraicas), Universidad Nacio
   `.person-info` dentro de `.person`; la clase `is-lead` ya no se usa (todas las tarjetas de esta
   sección son de líderes). Las 4 fotos se re-recortaron a 900×1125 (ratio 4:5) mostrando más
   contexto ambiental de cada foto original en vez de solo la cara.
+
+### 2026-11-29
+- Se agregó `video/` con el video de presentación del semillero para la página v3 de
+  fcen.unal.edu.co (ventana emergente al entrar y video dentro de la página). Versión web
+  comprimida con ffmpeg (H.264 CRF 26, 720×1280, AAC 128k, `+faststart`) y portada del cuadro
+  0,6 s. El original va con Git LFS (`.gitattributes`) y fuera de Vercel (`.vercelignore`).
